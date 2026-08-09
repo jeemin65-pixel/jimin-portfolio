@@ -102,7 +102,8 @@
 
 - **National Capital Flag** (2024.10–2025.05): 깃발 및 배너 제조 전문 기업에서 팀과 함께 제품 데이터의 명명 규칙 및 번호 체계를 정립하고, 약 20,000건의 기존 제품 데이터를 표준화하여 NetSuite ERP에 반영
 - **GMU Schar School** (2024.02–2024.10): 공개 데이터 수집, 중복 데이터 제거 및 결측 데이터 보완 (Shadow Influence Project)
-- **XAI Land** (2023.02–2023.06): GCP Cloud Function 기반 데이터 변환 자동화 (CSV → TXT)
+- **XAI Land** (2023.02–2023.06): **GCP Cloud Function 기반 데이터 변환 자동화 (CSV → TXT)**
+  - Python 기반 Cloud Function으로 Cloud Storage 업로드 이벤트를 처리하고, 파일 조회 오류의 실행 흐름을 분석하여 인코딩 변환 로직 구현
 - **Teaching Assistant** (2024.01-2024.05): SQL 과목 조교, 과제 채점 및 멘토링
 
 ## Education
