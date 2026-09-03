@@ -2,9 +2,9 @@
 
 **English** | [🇰🇷한국어/Korean Version](README.md)
 
-**A backend developer with a data background and the ability to collaborate in English.**
+**A backend developer who moved into backend after data roles, and can collaborate in English.**
 
-I spent about 1 year and 9 months in data roles — including at National Capital Flag, a US-based company — working on data standardization, data-transformation automation, and data research. I now focus on building servers that behave correctly and reliably under pressure, with an emphasis on payment consistency and load-test-driven performance diagnosis on top of Spring.
+I combine Spring Boot backend development with hands-on data cleaning and standardization. Over roughly 1 year and 10 months in data roles — including at National Capital Flag, a US-based company — I handled data cleaning, standardization, and transformation automation. In the backend projects since, I have owned payment consistency and the diagnosis of bottlenecks through load testing.
 
 **Email** · jeemin065@gmail.com &nbsp;|&nbsp; 💻 **GitHub** · [@jeemin65-pixel](https://github.com/jeemin65-pixel)
 
@@ -45,7 +45,7 @@ I spent about 1 year and 9 months in data roles — including at National Capita
 - Designed and ran k6 load tests
 
 **Key troubleshooting — diagnosing a payment-concurrency deadlock**
-- During a k6 load test simulating high traffic, responses stalled at the point of concurrent payment processing.
+- During a k6 load test on the concurrent-payment path, responses stalled at the point of concurrent payment processing.
 
 *Load-test result (Before)*
 - 30 VUs (low concurrency), one payment each → **0 successful payments**, with every request timing out at 30 seconds (p95 = 30.02s).
@@ -56,7 +56,18 @@ I spent about 1 year and 9 months in data roles — including at National Capita
 - Connection A held (`completePayment`) → optimistic-lock (`@Version`) conflict during stock deduction → rollback requests a second connection B via `REQUIRES_NEW` → with the pool (size 10) already exhausted, A is held while B waits → deadlock.
 - The cause is the **rollback's `REQUIRES_NEW` structure, not load**. Enlarging the pool only defers it — higher concurrency reproduces the same failure.
 
-*Direction* — redesign the `REQUIRES_NEW` rollback path, plus concurrency control (distributed / pessimistic locking) and a ticketing-style queue; under discussion with the team. *(design stage)*
+*Roadmap (not applied)* — redesign the rollback's `REQUIRES_NEW` structure → move concurrency control to a distributed lock (Redis) or a pessimistic DB lock → introduce a ticketing-style queue. This was planned as voluntary team refactoring after the bootcamp ended; it did not go ahead, so I closed it out as a design document.
+
+**Performance measurement — establishing the case for a search DB migration**
+* The team discussed moving search to PostgreSQL full-text search to support typo correction and similarity matching, and I owned the performance measurement that would justify the migration.
+* Measurement (Before) — 100,000 records, ramping load of 100 → 500 → 1000 VUs
+   * avg 3.85s / p95 8.24s / p99 8.76s / max 11.62s (about 16× the 500ms p95 target)
+   * 0% HTTP failure rate, 100 RPS throughput — every request succeeds, but response times collapse
+   * only 45% of searches returned results — typos and unregistered products could not be found
+* Root cause — LIKE full scan
+   * A prefix match (`LIKE 'keyword%'`) can use an index, but a contains match (`LIKE '%keyword%'`) has no fixed starting point, so the index goes unused
+   * Queries like "oversized t-shirt" require contains-matching, making `%keyword%` unavoidable → one full scan across 100,000 records per search, accumulating with every concurrent request
+* Migration rationale (not applied) — `pg_trgm` decomposes strings into three-character trigrams and builds a GIN index, so contains-matching can use an index, and it additionally supports similarity-based typo search. Planned as voluntary team refactoring after the bootcamp ended; it did not go ahead, so I closed it out as a document of the measurements and the rationale.
 
 **AI chatbot integration · test troubleshooting**
 - **Resolved a `contextLoads` failure through test isolation** — when `@SpringBootTest` loads every bean, `DefaultVectorApi` (which calls the external OpenAI API) failed to initialize in CI because of a missing API key. I separated the isolation strategy by each bean's role ([PR #160](https://github.com/kt-cloud-basic-project/shopping/pull/160)):
@@ -103,9 +114,14 @@ I spent about 1 year and 9 months in data roles — including at National Capita
 
 ## Experience
 
-- **National Capital Flag** (Oct 2024 – May 2025): product-data entry and naming-convention design; standardized ~20,000 product records (NetSuite ERP)
-- **GMU Schar School** (Feb 2024 – Oct 2024): public-source data collection, duplicate removal, and missing-data completion (Shadow Influence Project)
-- **XAI Land** (Feb 2023 – Jun 2023): GCP Cloud Function–based data-transformation automation (CSV → TXT)
+- **National Capital Flag** (Oct 2024 – May 2025): at a flag and banner manufacturer, worked with the team to establish a naming convention and part-numbering scheme for product data, then standardized ~20,000 existing product records and reflected them in NetSuite ERP
+- **GMU Schar School** (Feb 2024 – Oct 2024):
+  - Collected public-source data to expand the Shadow Influence Project dataset
+  - Cleaned career and network data on former senior officials and military figures
+  - Improved data quality by removing duplicates and filling in missing records
+  - Shared collection and cleaning progress in weekly meetings and incorporated the feedback
+- **XAI Land** (Feb 2023 – Jun 2023): **GCP Cloud Function–based data-transformation automation (CSV → TXT)**
+  - Handled Cloud Storage upload events with a Python Cloud Function, and implemented the encoding-conversion logic by analyzing the execution flow behind a file-lookup error
 - **Teaching Assistant** (Jan 2024 – May 2024): SQL course TA — grading and mentoring
 
 ## Education
