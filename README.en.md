@@ -131,4 +131,5 @@ I combine Spring Boot backend development with hands-on data cleaning and standa
 
 ## Languages
 
-- English (Business) · Korean (Native)
+- English (Business)
+- Korean (Native)
